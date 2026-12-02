@@ -25,7 +25,7 @@
       content: "";
       position: fixed;
       inset: 0;
-      z-index: 2147483647;
+      z-index: 2147483645;
       background: rgba(112, 52, 220, 0.18);
       pointer-events: none;
     }

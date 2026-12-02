@@ -35,6 +35,14 @@ if (modList) {
       link.href = mod.page;
       link.textContent = mod.title;
       item.appendChild(link);
+
+      if (mod.description) {
+        const description = document.createElement("p");
+        description.className = "gallery-description";
+        description.textContent = mod.description;
+        item.appendChild(description);
+      }
+
       modList.appendChild(item);
     });
 }
