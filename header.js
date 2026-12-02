@@ -1,23 +1,50 @@
 const opts = document.currentScript.dataset;
 
+const seasonalScript = document.createElement("script");
+seasonalScript.src = "/seasonal.js";
+seasonalScript.onerror = () => console.error("Could not load the seasonal theme.");
+document.head.appendChild(seasonalScript);
+
+const uvScript = document.createElement("script");
+uvScript.src = "/uv.js";
+uvScript.onerror = () => console.error("Could not load UV ink support.");
+document.head.appendChild(uvScript);
+
 fetch("/header.html")
   .then(r => r.text())
   .then(h => {
     document.body.insertAdjacentHTML("afterbegin", h);
 
     const musicButton = document.getElementById("music-toggle");
-    const musicAudio = new Audio("/music/outofthere.ogg");
+    const musicKey = "site-music-enabled";
+    const musicTimeKey = "site-music-time";
+    const musicTrackKey = "site-music-track";
+    const finished = localStorage.getItem("manegg2") === "true";
+    const secretTrack = "/deltarune_piano_collections_by_trevor_alan_gomes.ogg";
+    const seasonalTracks = {
+      spooky: "/music/pumpkin_boss.ogg",
+      christmas: "/music/gs_jbl2.ogg"
+    };
+    const musicSourceForCurrentSeason = () => {
+      if (finished) return secretTrack;
+      return seasonalTracks[document.documentElement.dataset.season] || "/music/outofthere.ogg";
+    };
+    let currentMusicSource = musicSourceForCurrentSeason();
+    if (sessionStorage.getItem(musicTrackKey) !== currentMusicSource) {
+      localStorage.setItem(musicTimeKey, "0");
+    }
+    sessionStorage.setItem(musicTrackKey, currentMusicSource);
+
+    const musicAudio = new Audio(currentMusicSource);
     musicAudio.loop = true;
     musicAudio.volume = 1;
     musicAudio.preload = "auto";
-
-    const musicKey = "site-music-enabled";
-    const musicTimeKey = "site-music-time";
 
     const saveMusicState = () => {
       try {
         localStorage.setItem(musicKey, String(musicAudio.paused ? "false" : "true"));
         localStorage.setItem(musicTimeKey, String(Math.max(0, musicAudio.currentTime || 0)));
+        sessionStorage.setItem(musicTrackKey, currentMusicSource);
       } catch (e) {}
     };
 
@@ -47,6 +74,23 @@ fetch("/header.html")
       saveMusicState();
     };
 
+    const updateSeasonalMusic = () => {
+      const nextSource = musicSourceForCurrentSeason();
+      if (nextSource === currentMusicSource) return;
+
+      const wasPlaying = !musicAudio.paused;
+      currentMusicSource = nextSource;
+      musicAudio.src = nextSource;
+      musicAudio.load();
+      sessionStorage.setItem(musicTrackKey, currentMusicSource);
+      localStorage.setItem(musicTimeKey, "0");
+
+      if (wasPlaying) {
+        musicAudio.play().catch(error => console.error("Could not switch seasonal music.", error));
+      }
+    };
+
+    window.addEventListener("site-season-change", updateSeasonalMusic);
     musicAudio.addEventListener("timeupdate", saveMusicState);
     musicAudio.addEventListener("ended", saveMusicState);
     window.addEventListener("beforeunload", saveMusicState);
@@ -78,8 +122,6 @@ fetch("/header.html")
     const theprotein2 = "manegg2";
     const theroominbetween = "/man.html";
     const knockknock = "/door.html";
-
-    const finished = localStorage.getItem(theprotein2) === "true";
 
     if (localStorage.getItem(theprotein) === "true" && finished) {
       const toolsLink = [...document.querySelectorAll(".main-nav > ul > li > a")]
@@ -133,7 +175,6 @@ fetch("/header.html")
     if (finished && h1) {
       h1.style.color = "#c77da5";
 
-      musicAudio.src = "/deltarune_piano_collections_by_trevor_alan_gomes.ogg";
       musicAudio.load();
 
       if (musicButton) {

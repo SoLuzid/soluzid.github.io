@@ -9,6 +9,36 @@
   h2 { color: var(--color-nav-text); }
   h3 { color: var(--color-muted); }
   p  { color: var(--color-text); }
+  #uv-pickup {
+    display: inline-block;
+    width: 32px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    opacity: 0.2;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: opacity 150ms ease;
+  }
+  #uv-pickup[hidden] {
+    display: none;
+  }
+  #uv-pickup img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+  }
+  #uv-pickup:hover {
+    opacity: 0.55;
+  }
+  #uv-pickup:focus-visible {
+    opacity: 0.75;
+    outline: 1px dotted var(--color-focus);
+    outline-offset: 2px;
+  }
 </style>
 </head>
 
@@ -34,10 +64,15 @@
     <p>check out that header above
       it might just have the stuff you need
     </p>   
+    <button id="uv-pickup" type="button" aria-label="Pick up the hidden flashlight" hidden>
+      <img src="/uvlight.webp" alt="">
+    </button>
     <br>
     <p id="goodnight">that's all, night night</p>
     <img src="gifs/yuuri1.gif" alt="Yuuri" id = "yuurisleep"> 
     <img src="gifs/yuuri4.gif" alt="Yuuri" id="yuuri">
+    <br>
+    <span data-uv-ink>hi faggot</span>
   </div>
 
   <script>
@@ -53,14 +88,6 @@
     const manegg2 = localStorage.getItem("manegg2") === "true";
 
     if (manegg && manegg2) {
-      document.querySelector("h1").textContent = "Hello";
-      document.querySelectorAll("h2")[0].textContent = "This is my site";
-      document.querySelectorAll("h2")[1].textContent = "Welcome";
-      document.querySelectorAll("p")[0].textContent = "Enjoy your visit.";
-      document.querySelectorAll("p")[1].textContent = "I occasionally add new content.";
-      document.querySelectorAll("p")[2].textContent = "Don't expect it to be frequent.";
-      document.querySelectorAll("p")[3].textContent = "There may be useful stuff the header.";
-      nightnight.textContent = "Thank you for having fun. See you soon.";
       yuurisleep.remove();
     } else if (currentHour >= 0 && currentHour < 5) {
       nightnight.textContent = "that's all, go to sleep bro it's late";
@@ -75,6 +102,67 @@
       nightnight.textContent = "that's all, night night";
       yuurisleep.src = "gifs/yuuri1.gif";
     }
+
+    const regularGoodnight = nightnight.textContent;
+    const homeTitle = document.querySelector(".container > h1");
+    const homeHeadings = document.querySelectorAll(".container > h2");
+    const homeParagraphs = document.querySelectorAll(".container > p");
+    const homeCopy = {
+      normal: {
+        title: "Hi",
+        firstHeading: "This is my site",
+        secondHeading: "it's cool",
+        firstParagraph: "yum",
+        secondParagraph: "i put stuff in this site sometimes",
+        thirdParagraph: "not much tho",
+        headerHint: "check out that header above it might just have the stuff you need"
+      },
+      spooky: {
+        title: "hi im a very spooky faggot, rawr :3",
+        firstHeading: "This is my site",
+        secondHeading: "it's haunted now. probably.",
+        firstParagraph: "spooky yum",
+        secondParagraph: "i put spooky stuff in this site sometimes",
+        thirdParagraph: "not much tho. the ghosts are probably busy",
+        headerHint: "check out that header above... it might have what you need. or maybe you'll get killed",
+        goodnight: "that's all, boo ! :3"
+      },
+      christmas: {
+        title: "Ho ho ho!",
+        firstHeading: "This is my site",
+        secondHeading: "it's jolly now",
+        firstParagraph: "jolly yum",
+        secondParagraph: "i put festive stuff in this site sometimes",
+        thirdParagraph: "not much tho. santa's busy",
+        headerHint: "check out that header above. it might just have the stuff you need. ho ho ho!",
+        goodnight: "that's all, have a merry night!"
+      },
+      secret: {
+        title: "Hello",
+        firstHeading: "This is my site",
+        secondHeading: "Welcome",
+        firstParagraph: "Enjoy your visit.",
+        secondParagraph: "I occasionally add new content.",
+        thirdParagraph: "Don't expect it to be frequent.",
+        headerHint: "There may be useful stuff the header.",
+        goodnight: "Thank you for having fun. See you soon."
+      }
+    };
+    const applyHomeCopy = () => {
+      const mode = manegg && manegg2 ? "secret" : document.documentElement.dataset.season;
+      const copy = homeCopy[mode] || homeCopy.normal;
+      homeTitle.textContent = copy.title;
+      homeHeadings[0].textContent = copy.firstHeading;
+      homeHeadings[1].textContent = copy.secondHeading;
+      homeParagraphs[0].textContent = copy.firstParagraph;
+      homeParagraphs[1].textContent = copy.secondParagraph;
+      homeParagraphs[2].textContent = copy.thirdParagraph;
+      homeParagraphs[3].textContent = copy.headerHint;
+      nightnight.textContent = copy.goodnight || regularGoodnight;
+    };
+
+    applyHomeCopy();
+    window.addEventListener("site-season-change", applyHomeCopy);
   </script>
 </body>
 </html>

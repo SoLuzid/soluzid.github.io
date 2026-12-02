@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>doom units ↔ mc blocks</title>
+  <title>Length Converter</title>
   <link href="style.css" rel="stylesheet">
 
   <style>
@@ -12,18 +12,92 @@
       max-width: 720px;
       margin: 24px auto;
       padding: 0 24px;
-      text-align: center;
+    }
+
+    .converter {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .converter-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .converter-tabs button {
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--color-nav-text);
+    }
+
+    .converter-tabs button[aria-pressed="true"] {
+      border-bottom-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+
+    .converter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      align-items: center;
+      gap: 10px;
     }
 
     label { color: var(--color-nav-text); }
-    p { color: var(--color-text); }
 
     input, select, button {
       background: var(--color-nav);
       color: var(--color-white);
       border: 1px solid var(--color-border);
       padding: 6px 10px;
-      margin-top: 4px;
+      max-width: 100%;
+    }
+
+    .converter-row input, .converter-row select {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    input[type="checkbox"] {
+      width: auto;
+      margin: 0 6px 0 0;
+      padding: 0;
+      accent-color: var(--color-accent);
+    }
+
+    #value, #result {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #result {
+      flex: 1;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 6px 10px;
+      color: var(--color-accent);
+      font-weight: bold;
+    }
+
+    #swap {
+      display: block;
+      margin: 8px 0 8px auto;
+    }
+
+    .result-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .round-option {
+      white-space: nowrap;
     }
 
     button:hover {
@@ -31,19 +105,26 @@
       cursor: pointer;
     }
 
-    #result {
-      margin-top: 16px;
-      color: var(--color-accent);
-      font-weight: bold;
+    .converter-tabs button:hover {
+      background: transparent;
     }
 
-    pre {
-      margin-top: 12px;
-      text-align: left;
-      background: var(--color-nav);
+    #formula {
+      margin: 8px 0 0;
       padding: 12px;
       border: 1px solid var(--color-border);
-      color: var(--color-text);
+      background: var(--color-nav);
+      color: var(--color-muted);
+      font-size: 0.9em;
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+
+    @media (max-width: 520px) {
+      .converter-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        gap: 6px;
+      }
     }
   </style>
 </head>
@@ -52,105 +133,220 @@
   <script src="/header.js"></script>
 
   <div class="container">
-    <select id="direction">
-      <option value="doom-to-mc">doom → mc</option>
-      <option value="mc-to-doom">mc → doom</option>
-    </select>
+    <div class="converter">
+      <div class="converter-tabs" aria-label="Conversion type">
+        <button id="lengthTab" type="button" aria-pressed="true">length</button>
+        <button id="volumeTab" type="button" aria-pressed="false">volume</button>
+      </div>
 
-    <br><br>
+      <div class="converter-row">
+        <input id="value" type="number" step="any" aria-label="Length to convert">
+        <select id="fromUnit" aria-label="From unit"></select>
+      </div>
 
-    <input id="value" type="number" step="any">
+      <button id="swap" type="button" aria-label="Swap units">swap</button>
 
-    <br><br>
+      <div class="converter-row">
+        <div class="result-control">
+          <label class="round-option" for="roundUp">
+            <input type="checkbox" id="roundUp">
+            round up
+          </label>
+          <output id="result" aria-label="Converted length" aria-live="polite"></output>
+        </div>
+        <select id="toUnit" aria-label="To unit"></select>
+      </div>
 
-    <select id="axis">
-      <option value="horizontal">horizontal</option>
-      <option value="vertical">vertical</option>
-    </select>
 
-    <br><br>
-
-    <input type="checkbox" id="roundUp">
-    <label for="roundUp">round</label>
-
-    <br><br>
-
-    <button id="convert">convert</button>
-    <button id="swap">swap</button>
-
-    <div id="result"></div>
-    <pre id="formula"></pre>
+      <pre id="formula"></pre>
+    </div>
   </div>
 
   <script>
     const valueEl = document.getElementById('value');
-    const axisEl = document.getElementById('axis');
-    const dirEl = document.getElementById('direction');
+    const fromEl = document.getElementById('fromUnit');
+    const toEl = document.getElementById('toUnit');
     const resultEl = document.getElementById('result');
     const formulaEl = document.getElementById('formula');
-    const convertBtn = document.getElementById('convert');
     const swapBtn = document.getElementById('swap');
     const roundUpEl = document.getElementById('roundUp');
+    const lengthTab = document.getElementById('lengthTab');
+    const volumeTab = document.getElementById('volumeTab');
 
-    function round(v) {
-      return Math.round(v * 10000) / 10000;
+    const lengthUnits = {
+      'doom-horizontal': { meters: 0.01905, label: 'Doom Builder unit (horizontal)' },
+      'doom-vertical': { meters: 0.03048, label: 'Doom Builder unit (vertical)' },
+      meter: { meters: 1, label: 'meter' },
+      kilometer: { meters: 1000, label: 'kilometer' },
+      centimeter: { meters: 0.01, label: 'centimeter' },
+      millimeter: { meters: 0.001, label: 'millimeter' },
+      foot: { meters: 0.3048, label: 'foot' },
+      inch: { meters: 0.0254, label: 'inch' },
+      'roblox-stud': { meters: 0.28, label: 'Roblox stud' },
+      'lego-stud': { meters: 0.0078, label: 'LEGO stud' },
+      'minecraft-block': { meters: 1, label: 'Minecraft block' },
+      'minecraft-chunk': { meters: 16, label: 'Minecraft chunk' }
+    };
+
+    const volumeUnits = {
+      'cubic-meter': { meters: 1, label: 'cubic meter (m³)' },
+      liter: { meters: 0.001, label: 'liter (L)' },
+      milliliter: { meters: 0.000001, label: 'milliliter (mL)' },
+      'cubic-centimeter': { meters: 0.000001, label: 'cubic centimeter (cm³)' },
+      'cubic-foot': { meters: 0.028316846592, label: 'cubic foot (ft³)' },
+      'cubic-inch': { meters: 0.000016387064, label: 'cubic inch (in³)' },
+      'minecraft-block-volume': { meters: 1, label: 'Minecraft block³' },
+      'roblox-stud-volume': { meters: 0.021952, label: 'Roblox stud³' },
+      'lego-stud-volume': { meters: 0.000000474552, label: 'LEGO stud³' }
+    };
+
+    let mode = 'length';
+    let units = lengthUnits;
+    let previousFrom = fromEl.value;
+    let previousTo = toEl.value;
+
+    const numberFormat = new Intl.NumberFormat('en-US', {
+      useGrouping: false,
+      maximumSignificantDigits: 10
+    });
+
+    function formatNumber(v) {
+      return numberFormat.format(v);
+    }
+
+    function populateUnits() {
+      [fromEl, toEl].forEach(select => {
+        select.textContent = '';
+        Object.entries(units).forEach(([value, unit]) => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = unit.label;
+          select.appendChild(option);
+        });
+      });
+
+      if (mode === 'length') {
+        fromEl.value = 'doom-horizontal';
+        toEl.value = 'meter';
+      } else {
+        fromEl.value = 'minecraft-block-volume';
+        toEl.value = 'liter';
+      }
+
+      previousFrom = fromEl.value;
+      previousTo = toEl.value;
+    }
+
+    function setMode(nextMode) {
+      if (mode === nextMode) return;
+
+      mode = nextMode;
+      units = mode === 'length' ? lengthUnits : volumeUnits;
+      populateUnits();
+      lengthTab.setAttribute('aria-pressed', String(mode === 'length'));
+      volumeTab.setAttribute('aria-pressed', String(mode === 'volume'));
+      valueEl.setAttribute('aria-label', mode === 'length' ? 'Length to convert' : 'Volume to convert');
+      resultEl.setAttribute('aria-label', mode === 'length' ? 'Converted length' : 'Converted volume');
+      convert();
     }
 
     function readParams() {
       const p = new URLSearchParams(location.search);
+      if (p.get('mode') === 'volume') {
+        mode = 'volume';
+        units = volumeUnits;
+        lengthTab.setAttribute('aria-pressed', 'false');
+        volumeTab.setAttribute('aria-pressed', 'true');
+        valueEl.setAttribute('aria-label', 'Volume to convert');
+        resultEl.setAttribute('aria-label', 'Converted volume');
+        populateUnits();
+      }
+
       if (p.has('value')) valueEl.value = p.get('value');
-      if (p.has('dir')) dirEl.value = p.get('dir');
-      if (p.has('axis')) axisEl.value = p.get('axis');
-      if (p.get('round') === '1') roundUpEl.checked = true;
+      if (units[p.get('from')]) fromEl.value = p.get('from');
+      if (units[p.get('to')]) toEl.value = p.get('to');
+
+      const axis = p.get('axis') === 'vertical' ? 'vertical' : 'horizontal';
+      if (mode === 'length' && !p.has('from') && p.get('dir') === 'doom-to-mc') {
+        fromEl.value = `doom-${axis}`;
+        toEl.value = 'minecraft-block';
+      } else if (mode === 'length' && !p.has('from') && p.get('dir') === 'mc-to-doom') {
+        fromEl.value = 'minecraft-block';
+        toEl.value = `doom-${axis}`;
+      }
+
+      if (p.get('roundUp') === '1') roundUpEl.checked = true;
     }
 
     function writeParams() {
       const p = new URLSearchParams();
       p.set('value', valueEl.value);
-      p.set('dir', dirEl.value);
-      p.set('axis', axisEl.value);
-      if (roundUpEl.checked) p.set('round', '1');
+      if (mode === 'volume') p.set('mode', 'volume');
+      p.set('from', fromEl.value);
+      p.set('to', toEl.value);
+      if (roundUpEl.checked) p.set('roundUp', '1');
       history.replaceState(null, '', '?' + p.toString());
     }
 
     function convert() {
-      const val = parseFloat(valueEl.value) || 0;
-      const axis = axisEl.value;
-      const dir = dirEl.value;
-      const roundUp = roundUpEl.checked;
+      const val = valueEl.value.trim() === '' ? NaN : Number(valueEl.value);
+      const from = units[fromEl.value];
+      const to = units[toEl.value];
 
-      const doomPerFoot = axis === 'horizontal' ? 16 : 10;
-      const footToMeter = 0.3048;
-
-      if (dir === 'doom-to-mc') {
-        const meters = (val / doomPerFoot) * footToMeter;
-        let blocks = meters;
-        if (roundUp) blocks = Math.ceil(blocks);
-        resultEl.textContent = round(blocks) + ' blocks';
-        formulaEl.textContent = '(' + val + ' / ' + doomPerFoot + ') * 0.3048';
-      } else {
-        const feet = val / footToMeter;
-        let doomUnits = feet * doomPerFoot;
-        if (roundUp) doomUnits = Math.ceil(doomUnits);
-        resultEl.textContent = round(doomUnits) + ' units';
-        formulaEl.textContent = '(' + val + ' / 0.3048) * ' + doomPerFoot;
+      if (!Number.isFinite(val) || !from || !to) {
+        resultEl.value = 'enter a valid length';
+        formulaEl.textContent = '';
+        return;
       }
 
+      let converted = (val * from.meters) / to.meters;
+      if (roundUpEl.checked) converted = Math.ceil(converted);
+      if (!Number.isFinite(converted)) {
+        resultEl.value = 'value is too large';
+        formulaEl.textContent = '';
+        return;
+      }
+
+      resultEl.value = formatNumber(converted);
+      formulaEl.textContent = 'formula: (' + val + ' * ' + from.meters + ') / ' + to.meters;
       writeParams();
     }
 
-    convertBtn.addEventListener('click', convert);
-    valueEl.addEventListener('keydown', e => {
-      if (e.key === 'Enter') convert();
+    lengthTab.addEventListener('click', () => setMode('length'));
+    volumeTab.addEventListener('click', () => setMode('volume'));
+    valueEl.addEventListener('input', convert);
+    fromEl.addEventListener('change', () => {
+      if (fromEl.value === toEl.value) toEl.value = previousFrom;
+      previousFrom = fromEl.value;
+      previousTo = toEl.value;
+      convert();
     });
+    toEl.addEventListener('change', () => {
+      if (toEl.value === fromEl.value) fromEl.value = previousTo;
+      previousFrom = fromEl.value;
+      previousTo = toEl.value;
+      convert();
+    });
+    roundUpEl.addEventListener('change', convert);
 
     swapBtn.addEventListener('click', () => {
-      dirEl.value = dirEl.value === 'doom-to-mc' ? 'mc-to-doom' : 'doom-to-mc';
+      if (Number.isFinite(Number(resultEl.value))) valueEl.value = resultEl.value;
+      const from = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = from;
+      previousFrom = fromEl.value;
+      previousTo = toEl.value;
       convert();
     });
 
+    populateUnits();
     readParams();
     if (!valueEl.value) valueEl.value = 128;
+    if (fromEl.value === toEl.value) {
+      toEl.value = fromEl.value === 'meter' ? 'foot' : 'meter';
+    }
+    previousFrom = fromEl.value;
+    previousTo = toEl.value;
     convert();
   </script>
 </body>

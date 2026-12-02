@@ -17,7 +17,7 @@
 
     <div class="profile-layout">
       <div class="profile-img-box">
-        <img src="Rose.png" alt="Rose HalLight">
+        <img id="rose-portrait" src="Rose1.png" alt="Rose HalLight">
       </div>
 
       <div class="profile-info">
@@ -44,10 +44,30 @@
             <li>She singlehandedly managed to destroy the parasites and their king.... somehow.... alone... i guess????</li>
             <li>She's married to a trans woman if you don't like that. fuck off!</li>
             <li>She's really immature. VERY immature.</li>
+            <li>She's gone to prison. multiple. multiple times. like 5% of her life has been spent there.</li>
+            <li>She's great at cooking</li>
+            <li>She has multiple felony charges.</li>
+            <li>She is a nice person if she's not being a psycho.</li>
+            <li>She's a psychopath if you somehow couldn't tell.</li>
+            <li>I recommend running. fast. if you anger her. or you're not making it out alive.</li>
+            <li>This trivia is too long. couldn't you tell?</li>
+            <li><span data-uv-ink>im deadly terrified of her. if i met her irl i would run as fast as possible</span></li>
           </ul>
         </div>
       </div>
     </div>
   </div>
+
+  <script>
+    const rosePortrait = document.getElementById("rose-portrait");
+    const updateRosePortrait = () => {
+      rosePortrait.src = document.documentElement.dataset.season === "spooky"
+        ? "Rose2.png"
+        : "Rose1.png";
+    };
+
+    updateRosePortrait();
+    window.addEventListener("site-season-change", updateRosePortrait);
+  </script>
 </body>
 </html>

@@ -25,6 +25,48 @@
   --color-white: #fff7fc;
 }
 
+:root[data-season="spooky"] {
+  --color-bg: #130c12;
+  --color-text: #ecdccf;
+  --color-link: #ffb565;
+  --color-link-visited: #d68a62;
+  --color-link-hover: #ffd398;
+  --color-link-active: #fff3e3;
+  --color-focus: #ffc25f;
+  --color-header: #20121e;
+  --color-border: #69422f;
+  --color-nav: #2a1825;
+  --color-nav-text: #f1b274;
+  --color-nav-hover: #4d3025;
+  --color-dropdown: #382536;
+  --color-surface: #35271f;
+  --color-surface-alt: #1e151b;
+  --color-accent: #ff9a45;
+  --color-muted: #c7a288;
+  --color-white: #fff4e5;
+}
+
+:root[data-season="christmas"] {
+  --color-bg: #11151f;
+  --color-text: #f3edf0;
+  --color-link: #b8d9f0;
+  --color-link-visited: #c8b7d4;
+  --color-link-hover: #fff0c0;
+  --color-link-active: #ffffff;
+  --color-focus: #f5d477;
+  --color-header: #171d2b;
+  --color-border: #3d4a62;
+  --color-nav: #1a2233;
+  --color-nav-text: #e2eaf7;
+  --color-nav-hover: #2b3850;
+  --color-dropdown: #222c40;
+  --color-surface: #252e40;
+  --color-surface-alt: #191f2c;
+  --color-accent: #f1cc75;
+  --color-muted: #c2b6c1;
+  --color-white: #fffafa;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
