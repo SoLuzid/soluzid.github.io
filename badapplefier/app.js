@@ -119,7 +119,7 @@ function loop() {
     tctx.drawImage(img, 0, 0);
     const data = tctx.getImageData(0, 0, canvas.width, canvas.height).data;
 
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#fff7fc";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     for (let y = 0; y < canvas.height; y += pixelSize) {

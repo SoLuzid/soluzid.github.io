@@ -6,8 +6,8 @@
 }
 
 .profile-img-box {
-  background: #2b1f28;
-  border: 2px solid #58404f;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
   padding: 16px;
 }
 
@@ -22,8 +22,8 @@
 }
 
 .info-card {
-  background: #2b1f28;
-  border: 2px solid #58404f;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
   padding: 16px;
   margin-bottom: 16px;
 }
@@ -31,12 +31,12 @@
 .info-card h3 {
   margin-top: 0;
   margin-bottom: 12px;
-  color: #dba5ca;
+  color: var(--color-nav-text);
 }
 
 .info-card p, .info-card ul {
   margin: 8px 0;
-  color: #c895b9;
+  color: var(--color-muted);
 }
 
 .info-card ul {
@@ -53,7 +53,7 @@
 }
 
 a {
-  color: #e6b4d2;
+  color: var(--color-accent);
 }
 
 .oc-container {
@@ -61,5 +61,5 @@ margin-top: 24px;
 }
 
 .oc-subtitle {
-color: #c895b9;
+color: var(--color-muted);
 }

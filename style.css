@@ -4,14 +4,35 @@
   box-sizing: border-box;
 }
 
+:root {
+  --color-bg: #100b12;
+  --color-text: #efb7d1;
+  --color-link: #d9b9ff;
+  --color-link-visited: #c59bcf;
+  --color-link-hover: #f3c7e2;
+  --color-link-active: #fff7fc;
+  --color-focus: #f39ac8;
+  --color-header: #1b1017;
+  --color-border: #5a394a;
+  --color-nav: #28151f;
+  --color-nav-text: #e9a1c4;
+  --color-nav-hover: #4a293b;
+  --color-dropdown: #321e29;
+  --color-surface: #24131d;
+  --color-surface-alt: #180e14;
+  --color-accent: #efa0c3;
+  --color-muted: #ca8dac;
+  --color-white: #fff7fc;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
-  background-color: #1f171d;
-  color: #d6a0c7;
+  background-color: var(--color-bg);
+  color: var(--color-text);
   font-family: "Comic Sans MS", "Trebuchet MS", Arial, sans-serif;
   margin: 0;
   padding: 0;
@@ -20,25 +41,25 @@ body {
 }
 
 a {
-  color: #ccccff;
+  color: var(--color-link);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
 }
 
 a:visited {
-  color: #b8b8ff;
+  color: var(--color-link-visited);
 }
 
 a:hover {
-  color: #e8d6ff;
+  color: var(--color-link-hover);
 }
 
 a:active {
-  color: #ffffff;
+  color: var(--color-link-active);
 }
 
 a:focus-visible {
-  outline: 2px solid #e0add4;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -58,17 +79,17 @@ img {
 }
 
 header {
-  background: #2f222b;
+  background: var(--color-header);
   padding: 20px 0 0;
   text-align: center;
-  border-bottom: 2px solid #58404f;
+  border-bottom: 2px solid var(--color-border);
   overflow: visible;
 }
 
 header h1 {
   margin: 0 0 16px 0;
   font-size: clamp(1.6rem, 3vw, 2rem);
-  color: #e0add4;
+  color: var(--color-accent);
   line-height: 1.15;
 }
 
@@ -78,8 +99,8 @@ nav.main-nav {
   z-index: 500;
   display: flex;
   justify-content: center;
-  background-color: #34232d;
-  border-top: 2px solid #58404f;
+  background-color: var(--color-nav);
+  border-top: 2px solid var(--color-border);
 }
 
 nav.main-nav ul {
@@ -104,7 +125,7 @@ nav.main-nav a,
 nav.main-nav .music-toggle {
   display: block;
   padding: 12px 24px;
-  color: #dba5ca;
+  color: var(--color-nav-text);
   text-decoration: none;
   font-weight: bold;
   white-space: nowrap;
@@ -112,14 +133,14 @@ nav.main-nav .music-toggle {
 
 nav.main-nav .music-toggle:hover,
 nav.main-nav .music-toggle:focus-visible {
-  background-color: #4c3343;
-  color: #ffffff;
+  background-color: var(--color-nav-hover);
+  color: var(--color-white);
 }
 
 nav.main-nav a:hover,
 nav.main-nav a:focus-visible {
-  background-color: #4c3343;
-  color: #ffffff;
+  background-color: var(--color-nav-hover);
+  color: var(--color-white);
 }
 
 nav.main-nav li ul {
@@ -128,9 +149,9 @@ nav.main-nav li ul {
   top: 100%;
   left: 50%;
   transform: translateX(-50%);
-  background-color: #3b2733;
+  background-color: var(--color-dropdown);
   min-width: 220px;
-  border: 2px solid #58404f;
+  border: 2px solid var(--color-border);
   overflow: hidden;
   z-index: 1000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
@@ -152,16 +173,29 @@ nav.main-nav li ul li a {
 
 nav.main-nav li ul li a:hover,
 nav.main-nav li ul li a:focus-visible {
-  background-color: #4c3343;
+  background-color: var(--color-nav-hover);
 }
 
 @media (max-width: 700px) {
-  nav.main-nav ul {
+  nav.main-nav > ul {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  nav.main-nav a {
-    padding: 12px 16px;
+  nav.main-nav > ul > li {
+    min-width: 0;
+  }
+
+  nav.main-nav > ul > li > a {
+    width: 100%;
+    padding: 12px 6px;
+    text-align: center;
+    white-space: normal;
+  }
+
+  nav.main-nav li.music-toggle-item {
+    align-items: stretch;
   }
 
   nav.main-nav li ul {

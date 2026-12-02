@@ -1,0 +1,52 @@
+.mods-page {
+  max-width: 1000px;
+  margin: 32px auto;
+  padding: 0 24px;
+  text-align: center;
+}
+
+#modCategories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 360px));
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mod-category {
+  display: block;
+  padding: 18px;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-nav-text);
+  font-size: 1.25rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.mod-category:hover,
+.mod-category:focus-visible {
+  border-color: var(--color-focus);
+  background: var(--color-nav);
+  color: var(--color-white);
+}
+
+.mod-category:focus-visible,
+.mods-back-link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.mods-back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--color-nav-text);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.mods-back-link:hover {
+  color: var(--color-white);
+}

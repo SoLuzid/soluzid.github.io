@@ -15,11 +15,11 @@
     }
 
     .container a {
-      color: #dba5ca;
+      color: var(--color-nav-text);
     }
 
     .container a:hover {
-      color: #ffffff;
+      color: var(--color-white);
     }
   </style>
 </head>
@@ -31,27 +31,8 @@
 
         <a href="/about/ocs/Atrix.html">Atrix Zeck</a>
         <a href="/about/ocs/Xitra.html">Xitra Zeck</a>
-        <span>Ty Averant (Not Done Yet)</span>
-        <span>Rose HalLight (Not Done Yet)</span>
+        <a href="/about/ocs/Ty.html">Ty Averant</a>
+        <a href="/about/ocs/Rose.html">Rose HalLight</a>
     </div>
-
-    <script>
-    (() => {
-        const key = "manegg";
-        const permalock = "manegg2";
-
-        if (localStorage.getItem(key) === "true" && localStorage.getItem(permalock) !== "true") {
-            const a = document.createElement("a");
-
-            a.textContent = "DEVICE_WEBSITE";
-
-            a.href = "/DEVICE_WEBSITE.html";
-
-            a.style.marginTop = "1200px";
-
-            document.querySelector(".container").appendChild(a);
-        }
-    })();
-    </script>
 </body>
 </html>

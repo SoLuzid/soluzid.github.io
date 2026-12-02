@@ -4,16 +4,6 @@ const ICONS = {
   back: "/icons/Important_Icons/Special_Folders/imageres_185.ico"
 };
 
-const COLORS = {
-  cardBg: "#2b1f28",
-  folderBg: "#251b22",
-  popupBg: "#34232d",
-  border: "#58404f",
-  accent: "#dba5ca",
-  textSoft: "#c895b9",
-  hover: "#ffffff"
-};
-
 const gallery = document.getElementById("gallery");
 let currentFolder = "";
 let skipWarning = false;
@@ -55,28 +45,9 @@ function getFolders(list) {
 
 function showWarning(text, callback) {
   const modal = document.createElement("div");
-  modal.style = `
-    position: fixed;
-    top:0;
-    left:0;
-    width:100%;
-    height:100%;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background-color: rgba(0,0,0,0.75);
-    color:${COLORS.hover};
-    z-index:9999;
-    text-align:center;
-  `;
-
+  modal.className = "gallery-warning";
   modal.innerHTML = `
-    <div style="
-      background:${COLORS.popupBg};
-      padding:30px;
-      max-width:400px;
-      border:2px solid ${COLORS.border};
-    ">
+    <div class="gallery-warning-box">
       <p>${text}</p>
       <button id="goBack" style="margin:10px;padding:5px 10px;">Go Back</button>
       <button id="continue" style="margin:10px;padding:5px 10px;">Continue</button>
@@ -100,43 +71,28 @@ const DEFAULT_WARNING_TEXT =
 
 function createArtCard(item) {
   const li = document.createElement("li");
-  li.style.background = COLORS.cardBg;
-  li.style.padding = "16px";
-  li.style.border = `2px solid ${COLORS.border}`;
-  li.style.textAlign = "center";
+  li.className = "gallery-card";
 
   const link = document.createElement("a");
+  link.className = "gallery-card-link";
   link.href = "art?id=" + item.id;
-  link.style.textDecoration = "none";
-  link.style.color = COLORS.accent;
-
-  link.onmouseover = () => (link.style.color = COLORS.hover);
-  link.onmouseout = () => (link.style.color = COLORS.accent);
+  link.setAttribute("aria-label", `Open artwork: ${item.title || item.caption}`);
 
   const img = document.createElement("img");
   img.src = item.image;
   img.alt = item.caption;
   img.loading = "lazy";
-  img.style.imageRendering = "pixelated";
-  img.style.width = "auto";
-  img.style.height = "auto";
-  img.style.maxWidth = "100%";
-
   link.appendChild(img);
-  li.appendChild(link);
 
   const date = document.createElement("div");
+  date.className = "gallery-meta";
   date.textContent = item.date;
-  date.style.color = COLORS.textSoft;
-  date.style.marginTop = "8px";
 
   const desc = document.createElement("div");
+  desc.className = "gallery-description";
   desc.textContent = item.caption;
-  desc.style.color = COLORS.textSoft;
-  desc.style.marginTop = "8px";
 
-  li.appendChild(date);
-  li.appendChild(desc);
+  li.append(link, date, desc);
 
   return li;
 }
@@ -151,24 +107,12 @@ function render(folder = "") {
   if (folder !== "") {
     const li = document.createElement("li");
     li.className = "folder";
-    li.style.cursor = "pointer";
-    li.style.display = "flex";
-    li.style.alignItems = "center";
-    li.style.gap = "12px";
-    li.style.background = COLORS.folderBg;
-    li.style.padding = "8px 12px";
-    li.style.marginBottom = "12px";
 
     const img = document.createElement("img");
     img.src = ICONS.back;
-    img.style.width = "32px";
-    img.style.height = "32px";
-    img.style.objectFit = "contain";
 
     const span = document.createElement("span");
     span.textContent = "..";
-    span.style.color = COLORS.accent;
-    span.style.fontWeight = "bold";
 
     li.append(img, span);
     li.onclick = () => render("");
@@ -186,25 +130,13 @@ function render(folder = "") {
 
       const li = document.createElement("li");
       li.className = "folder";
-      li.style.cursor = "pointer";
-      li.style.display = "flex";
-      li.style.alignItems = "center";
-      li.style.gap = "12px";
-      li.style.background = COLORS.folderBg;
-      li.style.padding = "8px 12px";
-      li.style.marginBottom = "12px";
 
       const img = document.createElement("img");
       img.src =
         props.customicon || (hasSub ? ICONS.folderWithSub : ICONS.folder);
-      img.style.width = "32px";
-      img.style.height = "32px";
-      img.style.objectFit = "contain";
 
       const span = document.createElement("span");
       span.textContent = name;
-      span.style.color = COLORS.accent;
-      span.style.fontWeight = "bold";
 
       li.append(img, span);
 

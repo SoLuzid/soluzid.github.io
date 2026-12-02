@@ -131,7 +131,7 @@ fetch("/header.html")
     }
 
     if (finished && h1) {
-      h1.style.color = "#a885a0";
+      h1.style.color = "#c77da5";
 
       musicAudio.src = "/deltarune_piano_collections_by_trevor_alan_gomes.ogg";
       musicAudio.load();
