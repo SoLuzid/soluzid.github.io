@@ -27,6 +27,13 @@ const MODS = [
     description: "And the more times it tries to remember something, the less it does"
   },
   {
+    category: "doom",
+    title: "Murder The Demons Of Doom",
+    page: "MurderTheDemonsOfDoom.html",
+    image: "murderdemons.png",
+    description: "A recreation of Dodge the Teapots of Doom in Doom"
+  },
+  {
     category: "ultrakill",
     title: "The World Is White And A Bloody World Instead of The World Looks White And The World Looks Red",
     page: "https://thunderstore.io/c/ultrakill/p/LuzidDream/The_World_Is_White_And_A_Bloody_World_Instead_of_The_World_Looks_White_And_The_World_Looks_Red/",
